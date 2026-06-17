@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Store, Search, Star, Download, TrendingUp, Award, Filter, Eye, ChevronRight, Bookmark, ArrowDownToLine, CheckCircle } from 'lucide-react'
+import { Store, Search, Star, Download, TrendingUp, Award, Filter, Eye, ChevronRight, Bookmark, ArrowDownToLine, CheckCircle, X, ShieldAlert } from 'lucide-react'
 
 interface StockPhoto {
   id: number
@@ -18,20 +18,47 @@ interface StockPhoto {
 export default function MarketplacePage() {
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedLicensePhotoId, setSelectedLicensePhotoId] = useState<number | null>(null)
+  const [licenseType, setLicenseType] = useState<'personal' | 'commercial'>('personal')
+  
   const [photos, setPhotos] = useState<StockPhoto[]>([
     { id: 1, title: 'Modern Skyscraper Reflection', photographer: 'Alex Chen', price: 15, downloads: 2847, rating: 4.9, image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=600&auto=format&fit=crop&q=80', category: 'Architecture' },
     { id: 2, title: 'Wild Tiger in Jungle', photographer: 'Sarah Kim', price: 25, downloads: 1923, rating: 5.0, image: 'https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600&auto=format&fit=crop&q=80', category: 'Wildlife' },
     { id: 3, title: 'Autumn Lake Reflection', photographer: 'Marco Silva', price: 12, downloads: 4102, rating: 4.8, image: 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=600&auto=format&fit=crop&q=80', category: 'Nature' },
     { id: 4, title: 'Corporate Meeting Collab', photographer: 'Yuki Tanaka', price: 18, downloads: 3567, rating: 4.7, image: 'https://images.unsplash.com/photo-1431540015161-0bf868a2d407?w=600&auto=format&fit=crop&q=80', category: 'Business' },
-    { id: 5, title: 'Amalfi Coast Sunset', photographer: 'Emma Davis', price: 20, downloads: 2290, rating: 4.9, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&auto=format&fit=crop&q=80', category: 'Travel' },
+    { id: 5, title: 'Amalfi Coast Sunset', photographer: 'Emma Davis', price: 20, downloads: 2290, rating: 4.9, image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80', category: 'Travel' },
     { id: 6, title: 'Fresh Sushi Platter', photographer: 'Liam Park', price: 10, downloads: 5103, rating: 4.6, image: 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?w=600&auto=format&fit=crop&q=80', category: 'Food' },
   ])
 
   const categories = ['All', 'Nature', 'Architecture', 'Wildlife', 'Business', 'Travel', 'Food']
   
-  const handleDownload = (id: number) => {
-    setPhotos(prev => prev.map(p => p.id === id ? { ...p, downloads: p.downloads + 1 } : p))
-    alert("License key generated. Starting stock image download...")
+  const stats = [
+    { label: 'Photos', value: '2.4M+', icon: <Eye size={20} /> },
+    { label: 'Photographers', value: '48K', icon: <Award size={20} /> },
+    { label: 'Downloads', value: '12M+', icon: <Download size={20} /> },
+  ]
+
+  const handleDownloadClick = (id: number) => {
+    setSelectedLicensePhotoId(id)
+  }
+
+  const handleConfirmLicense = () => {
+    if (selectedLicensePhotoId === null) return
+
+    setPhotos(prev => prev.map(p => p.id === selectedLicensePhotoId ? { ...p, downloads: p.downloads + 1 } : p))
+    
+    // Simulate photo download
+    const photo = photos.find(p => p.id === selectedLicensePhotoId)
+    if (photo) {
+      const link = document.createElement('a')
+      link.href = photo.image
+      link.download = `stock-photo-${photo.id}-${licenseType}.jpg`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      alert(`License activated. Downloading ${photo.title} (${licenseType} license)...`)
+    }
+    setSelectedLicensePhotoId(null)
   }
 
   const filteredPhotos = photos.filter(p => {
@@ -40,7 +67,7 @@ export default function MarketplacePage() {
     return matchesCategory && matchesSearch
   })
 
-  const totalDownloads = photos.reduce((acc, curr) => acc + curr.downloads, 1284792)
+  const selectedPhoto = photos.find(p => p.id === selectedLicensePhotoId)
 
   return (
     <div className="min-h-screen bg-[#F2F2F7] dark:bg-[#080B10] text-gray-900 dark:text-gray-100 transition-colors duration-300">
@@ -80,7 +107,7 @@ export default function MarketplacePage() {
           {[
             { label: 'High-Res Assets', value: '2.4M+', icon: <Eye size={20} />, color: 'text-[#FF9500]', bg: 'bg-orange-50 dark:bg-orange-950/20' },
             { label: 'Pro Contributors', value: '48K', icon: <Award size={20} />, color: 'text-[#34C759]', bg: 'bg-green-50 dark:bg-green-950/20' },
-            { label: 'Total Downloads', value: totalDownloads.toLocaleString(), icon: <Download size={20} />, color: 'text-[#007AFF]', bg: 'bg-blue-50 dark:bg-blue-950/20' },
+            { label: 'Total Downloads', value: '12M+', icon: <Download size={20} />, color: 'text-[#007AFF]', bg: 'bg-blue-50 dark:bg-blue-950/20' },
           ].map((stat) => (
             <div key={stat.label} className="bg-white dark:bg-[#1C1C1E] rounded-2xl shadow-sm p-4 text-center border border-gray-100 dark:border-gray-800/80">
               <div className={`flex justify-center mb-2 ${stat.color}`}>{stat.icon}</div>
@@ -121,7 +148,7 @@ export default function MarketplacePage() {
               className="bg-white dark:bg-[#1C1C1E] rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 dark:border-gray-800/80 group flex flex-col justify-between"
             >
               {/* Cover Image */}
-              <div className="relative h-48 sm:h-56 bg-gray-100 dark:bg-gray-850 overflow-hidden">
+              <div className="relative h-48 sm:h-56 bg-gray-100 dark:bg-gray-855 overflow-hidden">
                 <img 
                   src={photo.image} 
                   alt={photo.title} 
@@ -158,7 +185,7 @@ export default function MarketplacePage() {
                 <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-850">
                   <span className="text-2xl font-black text-[#000000] dark:text-[#FFFFFF]">${photo.price}</span>
                   <button 
-                    onClick={() => handleDownload(photo.id)}
+                    onClick={() => handleDownloadClick(photo.id)}
                     className="bg-[#FF9500] hover:bg-[#FF6B00] text-white font-bold px-4 py-2.5 rounded-xl text-xs transition-all shadow-md shadow-orange-500/10 active:scale-95 flex items-center gap-1.5"
                   >
                     <ArrowDownToLine size={14} /> License & Download
@@ -168,26 +195,74 @@ export default function MarketplacePage() {
             </div>
           ))}
         </div>
+      </main>
 
-        {/* Contributor Banner */}
-        <section className="bg-gradient-to-br from-[#FF9500] to-[#FF6B00] rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
-          <div className="relative z-10 max-w-xl space-y-3">
-            <div className="inline-flex items-center gap-1.5 bg-white/20 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm">
-              <TrendingUp size={14} /> Creator Network
+      {/* Licensing Modal */}
+      {selectedLicensePhotoId !== null && selectedPhoto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#1C1C1E] border border-gray-100 dark:border-gray-800 rounded-3xl p-6 w-full max-w-md shadow-2xl relative space-y-4">
+            <button 
+              onClick={() => setSelectedLicensePhotoId(null)}
+              className="absolute top-4 right-4 p-2 bg-gray-900 rounded-full text-gray-400 hover:text-white"
+            >
+              <X size={18} />
+            </button>
+            <div className="flex items-center gap-2 text-[#FF9500] border-b border-gray-150 dark:border-gray-800 pb-3">
+              <ShieldAlert size={22} />
+              <h3 className="text-lg font-bold text-gray-900 dark:text-white">Choose Asset License</h3>
             </div>
-            <h2 className="text-3xl font-extrabold tracking-tight">Become a Stock Contributor</h2>
-            <p className="text-white/90 text-sm leading-relaxed">
-              Upload your high-res cameras, prints, and edits. Keep up to 70% commission on every sale. Over 48,000 photographers are already monetizing their portfolios.
-            </p>
-            <button className="bg-white text-[#FF9500] font-bold px-6 py-3 rounded-xl hover:bg-gray-50 active:scale-95 transition-all shadow-lg shadow-orange-950/20">
-              Start Earning
+            
+            <div className="space-y-4">
+              <div className="bg-gray-50 dark:bg-gray-850 p-4 rounded-2xl flex gap-3 items-center">
+                <img src={selectedPhoto.image} alt={selectedPhoto.title} className="w-16 h-16 object-cover rounded-xl" />
+                <div className="min-w-0 flex-1">
+                  <h4 className="font-extrabold text-sm truncate">{selectedPhoto.title}</h4>
+                  <p className="text-xs text-gray-500">by {selectedPhoto.photographer}</p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <button
+                  onClick={() => setLicenseType('personal')}
+                  className={`w-full text-left p-4 rounded-2xl border transition-all ${
+                    licenseType === 'personal' 
+                      ? 'border-[#FF9500] bg-[#FF9500]/10 text-white font-bold' 
+                      : 'border-transparent bg-gray-50 dark:bg-gray-850 hover:bg-gray-800'
+                  }`}
+                >
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Personal License</span>
+                    <span className="text-xs font-bold text-gray-500">${selectedPhoto.price}</span>
+                  </div>
+                  <span className="text-[10px] text-gray-400 font-normal mt-1 block">For blogs, personal presentations, and non-commercial work.</span>
+                </button>
+
+                <button
+                  onClick={() => setLicenseType('commercial')}
+                  className={`w-full text-left p-4 rounded-2xl border transition-all ${
+                    licenseType === 'commercial' 
+                      ? 'border-[#FF9500] bg-[#FF9500]/10 text-white font-bold' 
+                      : 'border-transparent bg-gray-50 dark:bg-gray-850 hover:bg-gray-800'
+                  }`}
+                >
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm">Commercial License</span>
+                    <span className="text-xs font-bold text-gray-500">${selectedPhoto.price * 2}</span>
+                  </div>
+                  <span className="text-[10px] text-gray-400 font-normal mt-1 block">For marketing, social media ads, websites, and business use.</span>
+                </button>
+              </div>
+            </div>
+
+            <button 
+              onClick={handleConfirmLicense}
+              className="w-full bg-[#FF9500] hover:bg-[#FF6B00] text-white font-bold py-3.5 rounded-2xl transition-all shadow-md active:scale-95"
+            >
+              Confirm & Download
             </button>
           </div>
-          <div className="absolute right-0 bottom-0 top-0 opacity-15 flex items-center pr-10 pointer-events-none">
-            <Store size={220} />
-          </div>
-        </section>
-      </main>
+        </div>
+      )}
     </div>
   )
 }
